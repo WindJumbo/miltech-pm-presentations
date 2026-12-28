@@ -356,9 +356,17 @@ function fit(){if(!phone.matches)slides.forEach((s,i)=>{const e=s.querySelector(
  e.style.setProperty("--k",k);while(over()&&k>.7){k-=.02;e.style.setProperty("--k",k.toFixed(2))}
  if(over())console.warn("Аркуш "+(i+1)+": тексту забагато, скоротіть");s.dataset.k=k.toFixed(2);
  const n=e.querySelector(".name");if(n){let f=74;n.style.fontSize=f+"px";while(n.scrollWidth>n.clientWidth&&f>40)n.style.fontSize=--f+"px"}});}
-addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," "].includes(e.key)&&!e.target.closest?.("button,a")||["ArrowRight","PageDown"].includes(e.key)){e.preventDefault();go(cur+1)}
- else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key=="Home")go(0);else if(e.key=="End")go(slides.length-1)
- else if(e.key=="Enter"&&e.target.dataset?.go&&first[e.target.dataset.go]!=null)go(first[e.target.dataset.go]);else if(e.code=="KeyF"&&!e.ctrlKey&&!e.metaKey)document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()});
+/* клавіші: стрілки, PageUp/PageDown, пробіл, Enter вперед, Backspace назад, Home, End, F */
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const f=e.target.closest?.("button,a,[data-go]"),k=e.key;
+ if(k=="Enter"&&f?.dataset.go!=null&&first[f.dataset.go]!=null){e.preventDefault();return go(first[f.dataset.go])}
+ if((k=="Enter"||k==" ")&&f)return;
+ const d=["ArrowRight","ArrowDown","PageDown"," ","Enter"].includes(k)?(k==" "&&e.shiftKey?-1:1):["ArrowLeft","ArrowUp","PageUp","Backspace"].includes(k)?-1:0;
+ if(d){if(phone.matches&&!/Left|Right|Enter|Back/.test(k))return;e.preventDefault();go(cur+d)}
+ else if(k=="Home")go(0);else if(k=="End")go(slides.length-1);
+ else if(e.code=="KeyF")document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()});
+/* коліщатко: один рух дорівнює одному слайду, інерція тачпада не перегортає зайве */
+let wEv=0,wGo=0;addEventListener("wheel",e=>{if(phone.matches||e.ctrlKey)return;e.preventDefault();const n=performance.now(),d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX,fresh=n-wEv>140,notch=e.deltaMode>0||Math.abs(d)>=100;wEv=n;
+ if(Math.abs(d)<4||n-wGo<380||!(fresh||notch))return;wGo=n;go(cur+(d>0?1:-1))},{passive:false});
 stage.addEventListener("click",e=>{const d=e.target.closest("[data-d]"),g=e.target.closest("[data-go]");if(d)go(cur+ +d.dataset.d);else if(g)go(first[g.dataset.go])});
 let tx=null;addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});addEventListener("touchend",e=>{if(phone.matches||tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)go(cur+(d<0?1:-1))});
 addEventListener("resize",size);phone.addEventListener("change",()=>{size();fit();go(cur)});addEventListener("hashchange",()=>go((parseInt(location.hash.slice(1))||1)-1));
