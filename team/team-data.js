@@ -19,7 +19,7 @@ window.TEAM = {
     name: "[Назва команди]",
     tagline: "[Одне речення: хто ви і навіщо вчитеся разом]",
     course: "Miltech Product Manager, GoIT",
-    size: 12
+    size: 11
   },
 
   members: [
